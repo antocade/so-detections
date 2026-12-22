@@ -1,25 +1,38 @@
-title: Elastic Security Events Authentication Failure Detection - macOS
-id: 31f0f325-3844-47bc-8add-8386d50def8d
+title: macOS Repeated Failed Console Logins
+id: 867d6b53-64e9-423d-9ef8-22f28caeb653
 status: experimental
-description: Elastic Agent - macos-security-events detection for failed login on main macbook login
+description: More than 3 failed macOS lock screen or login window passwords on one Mac in 10 minutes.
 references:
     - https://www.elastic.co/docs/reference/integrations/macos
 author: Caden Anton
-date: 2026/09/09
+date: 2026-12-22
 tags:
-    - attack.t1110.001
     - attack.credential-access
+    - attack.t1110.001
+correlation:
+    type: event_count
+    rules:
+        - macos_console_login_failure
+    group-by:
+        - agent.name
+    timespan: 10m
+    condition:
+        gt: 3
+falsepositives:
+    - User repeatedly mistyping a password
+level: high
+---
+title: macOS Console Login Failure
+name: macos_console_login_failure
+status: experimental
+description: One failed macOS console password attempt logged by opendirectoryd.
 logsource:
     product: macos
     service: authentication
 detection:
     selection:
-        data_stream.dataset: 'macos.authentication'
+        event.dataset: 'macos.authentication'
         macos.subsystem: 'com.apple.opendirectoryd'
         macos.category: 'auth'
         macos.event.message.description|contains: 'console domain: invalid credentials'
     condition: selection
-falsepositives:
-    - User mistyping a password at the lock screen or a sudo prompt
-    - Authenticated testing against the endpoint
-level: high
